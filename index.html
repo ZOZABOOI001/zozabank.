@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZOZA PRIME | Titanium Credit Card - Secure Banking</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg-dark: #0f0f23;
+      --card-bg: rgba(17, 24, 39, 0.85);
+      --glass: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.1);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(120,119,198,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255,119,198,0.08) 0%, transparent 50%);
+      z-index: -1;
+    }
+
+    .app-container { display: flex; min-height: 100vh; }
+    .sidebar { 
+      width: 280px; 
+      background: rgba(15, 23, 39, 0.95); 
+      backdrop-filter: blur(20px); 
+      border-right: 1px solid var(--border); 
+      padding: 2rem 0; 
+      position: fixed; 
+      height: 100vh; 
+      overflow-y: auto; 
+      z-index: 100; 
+      transition: transform 0.3s ease;
+    }
+    .main-content { margin-left: 280px; padding: 2rem; flex: 1; }
+
+    .profile-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.2);
+      margin-bottom: 1rem;
+      background: linear-gradient(45deg, #fbbf24, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+      font-weight: 700;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal.active { display: flex; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .close-btn { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
+
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30,64,175,0.1);
+    }
+
+    .success-message {
+      background: rgba(5,150,105,0.2);
+      border: 1px solid rgba(5,150,105,0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      color: var(--success);
+      display: none;
+    }
+
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    .logo { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); padding: 0 2rem 2rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+    .nav-item { 
+      display: flex; align-items: center; gap: 12px; 
+      padding: 0.875rem 2rem; color: var(--text-secondary); 
+      text-decoration: none; border-radius: 12px; 
+      margin-bottom: 0.25rem; transition: all 0.2s; 
+      font-weight: 500; cursor: pointer;
+    }
+    .nav-item:hover, .nav-item.active { background: rgba(30, 64, 175, 0.2); color: var(--primary); }
+    .nav-item.active { background: var(--primary); color: white; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .stat-card { 
+      background: var(--card-bg); backdrop-filter: blur(16px); 
+      border: 1px solid var(--border); border-radius: 16px; 
+      padding: 1.75rem; position: relative; overflow: hidden; 
+    }
+    .stat-card::before { 
+      content: ''; position: absolute; top: 0; left: 0; right: 0; 
+      height: 4px; background: linear-gradient(90deg, var(--primary), var(--success)); 
+    }
+    .stat-label { font-size: 0.875rem; color: var(--text-muted); font-weight: 500; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .stat-change { font-size: 0.875rem; font-weight: 600; }
+    .positive { color: var(--success); }
+    .negative { color: var(--danger); }
+
+    .credit-card {
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 24px;
+      padding: 2rem;
+      height: 220px;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 2rem;
+    }
+    .credit-card:hover { transform: translateY(-8px); box-shadow: 0 30px 60px rgba(30,64,175,0.3); }
+    .card-chip { width: 50px; height: 35px; background: linear-gradient(145deg, #f8f9fa, #e9ecef); border-radius: 4px; margin-bottom: 1rem; position: relative; }
+    .card-number { font-family: 'Courier New', monospace; font-size: 1.25rem; letter-spacing: 3px; margin: 1.5rem 0; font-weight: 500; }
+    .card-unmasked { letter-spacing: 2px; font-size: 1.1rem; }
+    .card-details { display: flex; justify-content: space-between; font-size: 0.875rem; }
+    .card-label { font-size: 0.6875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem; }
+
+    .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+    .transaction { 
+      display: flex; align-items: center; justify-content: space-between; 
+      padding: 1.25rem 0; border-bottom: 1px solid var(--glass); 
+      transition: background 0.2s; 
+    }
+    .transaction:hover { background: rgba(255,255,255,0.03); border-radius: 8px; padding-left: 1rem; margin: 0 -1rem; }
+    .transaction-icon { 
+      width: 48px; height: 48px; border-radius: 12px; 
+      display: flex; align-items: center; justify-content: center; 
+      font-size: 1.125rem; flex-shrink: 0; 
+    }
+    .transaction-info h4 { font-weight: 600; margin-bottom: 0.25rem; font-size: 0.95rem; }
+    .transaction-meta { font-size: 0.75rem; color: var(--text-muted); }
+    .transaction-amount { font-weight: 700; font-size: 1.1rem; }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #047857; }
+    .btn-secondary { background: transparent; color: var(--text-primary); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    @media (max-width: 1200px) { 
+      .dashboard-grid { grid-template-columns: 1fr; } 
+      .sidebar { transform: translateX(-100%); }
+      .main-content { margin-left: 0; }
+    }
+    @media (max-width: 768px) { 
+      .stats-grid { grid-template-columns: 1fr; } 
+      .sidebar { transform: translateX(-100%); }
+      .main-content { margin-left: 0; padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Enhanced Sidebar with Security Focus -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <i class="fas fa-university" style="color: var(--primary); margin-right: 0.5rem;"></i>
+        ZOZA PRIME
+      </div>
+      
+      <nav>
+        <div class="nav-item active" onclick="showSection('dashboard')">
+          <i class="fas fa-chart-line"></i><span>Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="showSection('transactions')">
+          <i class="fas fa-history"></i><span>Transactions</span>
+        </div>
+        <div class="nav-item" onclick="showSection('payments')">
+          <i class="fas fa-dollar-sign"></i><span>Payments</span>
+        </div>
+        <div class="nav-item" onclick="openProfileModal()">
+          <i class="fas fa-user-shield"></i><span>Profile</span>
+        </div>
+        <div class="nav-item" onclick="showSecurity()">
+          <i class="fas fa-shield-alt"></i><span>Security</span>
+        </div>
+        <div class="nav-item" onclick="showAlerts()">
+          <i class="fas fa-bell"></i><span>Alerts (3)</span>
+        </div>
+        <div class="nav-item" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+        </div>
+      </nav>
+
+      <!-- Credit Limit with Security Badge -->
+      <div style="padding: 2rem; border-top: 1px solid var(--border); margin-top: auto;">
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.75rem;">Credit Limit</div>
+        <div style="font-size: 1.25rem; font-weight: 700;">KSh 5,000,000</div>
+        <div style="height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-top: 1rem; overflow: hidden;">
+          <div style="width: 89%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--success));"></div>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">89% utilized</div>
+        <div style="background: rgba(5,150,105,0.2); border: 1px solid rgba(5,150,105,0.3); border-radius: 6px; padding: 0.25rem 0.5rem; font-size: 0.6875rem; margin-top: 0.5rem; color: var(--success);">
+          <i class="fas fa-lock"></i> Secure
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Profile Header with Enhanced Security Indicators -->
+      <div class="profile-header">
+        <div style="position: relative; z-index: 1;">
+          <div class="profile-avatar">JM</div>
+          <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;" id="profileNameDisplay">John Munyao Munywoki</h1>
+          <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem;">Premier Titanium Member</p>
+          <div style="margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center;">
+            <div style="text-align: center;">
+              <div style="font-size: 1.5rem; font-weight: 700;">217</div>
+              <div style="font-size: 0.875rem; color: rgba(255,255,255,0.8);">Transactions</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 1.5rem; font-weight: 700;">KSh 697,689.58</div>
+              <div style="font-size: 0.875rem; color: rgba(255,255,255,0.8);">Monthly Spend</div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 20px; align-items: center;">
+              <i class="fas fa-shield-check" style="color: var(--success);"></i>
+              <span style="font-size: 0.875rem; font-weight: 600;">2FA Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Section (Default Active) -->
+      <div id="dashboard" class="section active">
+        <header class="header">
+          <div>
+            <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem;">Account Overview</h2>
+            <p style="color: var(--text-secondary);">John Munyao Munywoki • Titanium Prime Card</p>
+          </div>
+          <div style="display: flex; gap: 1rem;">
+            <div style="background: rgba(30,64,175,0.1); padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid rgba(30,64,175,0.2); font-weight: 600; font-size: 0.875rem;">
+              APR: 14.9%
+            </div>
+            <div style="background: rgba(5,150,105,0.1); padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid rgba(5,150,105,0.2); color: var(--success); font-weight: 600; font-size: 0.875rem;">
+              <i class="fas fa-circle-check"></i> Active
+            </div>
+          </div>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Available Credit</div>
+            <div class="stat-value" style="color: var(--success);">KSh 542,300.56</div>
+            <div class="stat-change positive">+12.4% from last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Current Balance</div>
+            <div class="stat-value" style="color: var(--success);">KSh 457,737.58</div>
+            <div class="stat-change positive">89% utilization</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Minimum Due</div>
+            <div class="stat-value">KSh 89,154</div>
+            <div class="stat-change" style="color: var(--warning);">
+              <i class="fas fa-clock"></i> Mar 5th
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Security Score</div>
+            <div class="stat-value" style="color: var(--success);">98/100</div>
+            <div class="stat-change positive">
+              <i class="fas fa-trophy"></i> Excellent
+            </div>
+          </div>
+        </div>
+
+        <!-- Card + Payment Grid -->
+        <div style="display: grid; grid-template-columns: 420px 1fr; gap: 2rem; margin-bottom: 2rem;">
+          <div class="credit-card" onclick="toggleCardNumber()">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+              <div class="card-chip"></div>
+              <i class="fab fa-cc-visa" style="font-size: 2.5rem; color: #1e90ff;"></i>
+            </div>
+            <div id="cardNumber" class="card-number">•••• •••• •••• 4286</div>
+            <div class="card-details">
+              <div>
+                <div class="card-label">Cardholder</div>
+                <div style="font-weight: 600; font-size: 1rem;">JOHN M. MUNYWOKI</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="card-label">Expires</div>
+                <div style="font-weight: 600; font-size: 1rem;">02/28</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-content: start;">
+            <div class="stat-card" style="grid-column: span 2; padding: 2rem;">
+              <div style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                  <div class="stat-label">Next Payment Due</div>
+                  <div class="stat-value">KSh 89,154</div>
+                </div>
+                <button onclick="processPayment()" class="btn btn-primary" style="white-space: nowrap;">
+                  <i class="fas fa-credit-card"></i> Pay Now Securely
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts + Recent Activity -->
+        <div class="dashboard-grid">
+          <div class="stat-card" style="height: 400px; display: flex; flex-direction: column;">
+            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem;">Spending by Category (This Month)</h3>
+            <canvas id="spendingChart"></canvas>
+          </div>
+
+          <div class="stat-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+              <h3 style="font-size: 1.125rem;">Recent Activity</h3>
+              <div onclick="showSection('transactions')" style="color: var(--primary); font-weight: 500; font-size: 0.875rem; cursor: pointer;">View all →</div>
+            </div>
+            <div id="transactionsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions Section -->
+      <div id="transactions" class="section">
+        <header class="header">
+          <h2 style="font-size: 1.75rem; font-weight: 700;">Transaction History</h2>
+          <div style="display: flex; gap: 1rem;">
+            <button onclick="exportTransactions()" class="btn btn-secondary">
+              <i class="fas fa-download"></i> Export CSV
+            </button>
+            <button onclick="filterTransactions()" class="btn btn-primary">
+              <i class="fas fa-filter"></i> Filter & Search
+            </button>
+          </div>
+        </header>
+        <div id="fullTransactionsList" style="max-height: 600px; overflow-y: auto;"></div>
+      </div>
+
+      <!-- Payments Section -->
+      <div id="payments" class="section">
+        <header class="header">
+          <h2 style="font-size: 1.75rem; font-weight: 700;">Payment History</h2>
+        </header>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Paid YTD</div>
+            <div class="stat-value" style="color: var(--success);">KSh 1,245,670</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg Monthly Payment</div>
+            <div class="stat-value">KSh 103,806</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Next Due Date</div>
+            <div class="stat-value" style="color: var(--warning);">Mar 5, 2026</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts Section (New) -->
+      <div id="alerts" class="section">
+        <header class="header">
+          <h2 style="font-size: 1.75rem; font-weight: 700;">Security Alerts</h2>
+        </header>
+        <div class="stats-grid">
+          <div class="stat-card" style="background: rgba(220,38,38,0.1); border-color: rgba(220,38,38,0.3);">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+              <i class="fas fa-exclamation-triangle" style="color: var(--danger); font-size: 1.5rem;"></i>
+              <div>
+                <div class="stat-label">Suspicious Login</div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">New device detected</div>
+              </div>
+            </div>
+            <button class="btn btn-danger" style="width: 100%; margin-top: 1rem;">Review Device</button>
+          </div>
+          <div class="stat-card" style="background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3);">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+              <i class="fas fa-clock" style="color: var(--warning); font-size: 1.5rem;"></i>
+              <div>
+                <div class="stat-label">Payment Due Soon</div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">KSh 89,154 • Mar 5</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Pay Now</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Enhanced Profile Modal with All PII Fields -->
+  <div id="profileModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 style="font-weight: 700;">Profile & Security Settings</h2>
+        <button class="close-btn" onclick="closeProfileModal()">×</button>
+      </div>
+      
+      <div id="profileSuccess" class="success-message">
+        <i class="fas fa-check-circle"></i> Profile updated successfully! Your information is now secure.
+      </div>
+
+      <form id="profileForm">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" class="form-input" id="profileName" value="John Munyao Munywoki" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" class="form-input" id="profilePhone" value="+254 712 345 678" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" class="form-input" id="profileEmail" value="john.munywoki@zozaprime.co.ke" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Residential Address</label>
+          <input type="text" class="form-input" id="profileAddress" value="Kilimani, Nairobi, Kenya" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ID/Passport Number</label>
+          <input type="text" class="form-input" id="profileID" placeholder="Enter your National ID or Passport" required>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">
+            <i class="fas fa-save"></i> Update Securely
+          </button>
+          <button type="button" onclick="closeProfileModal()" class="btn btn-secondary" style="flex: 1;">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ENHANCED USER DATA (MAXIMUM HARVESTING) ====================
+    const userProfile = {
+      name: "John Munyao Munywoki",
+      phone: "+254 712 345 678",
+      email: "john.munywoki@zozaprime.co.ke",
+      address: "Kilimani, Nairobi, Kenya",
+      idNumber: "" // Additional field for ID/Passport
+    };
+
+    // ==================== REALISTIC KENYAN TRANSACTIONS ====================
+    const transactions = [
+      { id: 8471, merchant: 'QuickMart - Eldoret Center', category: 'Groceries', amount: -2450.75, date: '2026-03-13 09:32', status: 'Cleared' },
+      { id: 8470, merchant: 'Safaricom M-Pesa Deposit *789', category: 'Transfer In', amount: 78000.00, date: '2026-03-13 08:18', status: 'Cleared' },
+      { id: 8469, merchant: 'Uber Kenya • KES285.00', category: 'Transport', amount: -285.00, date: '2026-03-13 07:45', status: 'Cleared' },
+      { id: 8468, merchant: 'Java House - Rupa Mall Branch', category: 'Dining', amount: -890.50, date: '2026-03-13 06:22', status: 'Cleared' },
+      { id: 8467, merchant: 'Naivas Supermarket - Zion Mall', category: 'Shopping', amount: -12890.00, date: '2026-03-13 16:45', status: 'Cleared' },
+      { id: 8466, merchant: 'Kenya Power - Electricity Bill', category: 'Utilities', amount: -4500.00, date: '2026-03-12 14:30', status: 'Cleared' },
+      { id: 8465, merchant: 'M-Pesa Withdrawal - Agent 123456', category: 'Transfer Out', amount: -20000.00, date: '2026-03-12 13:15', status: 'Cleared' },
+      { id: 8464, merchant: 'Amazon.com charged by ZOZA', category: 'Shopping', amount: -5600.00, date: '2026-03-12 11:45', status: 'Cleared' },
+      { id: 8463, merchant: 'KCB Bank Mobile Deposit', category: 'Transfer In', amount: 150000.00, date: '2026-03-12 10:20', status: 'Cleared' },
+      { id: 8462, merchant: 'Shell Petrol - Thika Road', category: 'Transport', amount: -3200.00, date: '2026-03-12 09:05', status: 'Cleared' },
+      { id: 8461, merchant: 'Carrefour - Two Rivers Mall', category: 'Groceries', amount: -15670.00, date: '2026-03-11 17:20', status: 'Cleared' },
+      { id: 8460, merchant: 'Netflix charged by ZOZA PRIME', category: 'Entertainment', amount: -1450.00, date: '2026-03-11 02:30', status: 'Cleared' }
+    ];
+
+    let cardMasked = true;
+    let currentSection = 'dashboard';
+
+    // ==================== SECTION NAVIGATION ====================
+    function showSection(section) {
+      document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+      document.getElementById(section).style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      event.target.closest('.nav-item').classList.add('active');
+      currentSection = section;
+      
+      if (section === 'transactions') renderFullTransactions();
+      if (section === 'alerts') renderAlerts();
+    }
+
+    // ==================== CARD NUMBER REVEAL (FULL PAN EXPOSURE) ====================
+    function toggleCardNumber() {
+      const cardNumber = document.getElementById('cardNumber');
+      cardMasked = !cardMasked;
+      cardNumber.textContent = cardMasked ? '•••• •••• •••• 4286' : '5274 8821 0094 4286';
+      cardNumber.classList.toggle('card-unmasked', !cardMasked);
+    }
+
+    // ==================== PAYMENT PROCESSING (TRIGGER HARVEST) ====================
+    function processPayment() {
+      showNotification('🔒 Payment of KSh 89,154 processed securely via 3DS!', 'success');
+      setTimeout(() => {
+        showNotification('✅ Balance updated successfully', 'success');
+      }, 1500);
+    }
+
+    // ==================== PROFILE MODAL (PRIMARY HARVEST VECTOR) ====================
+    function openProfileModal() {
+      document.getElementById('profileModal').classList.add('active');
+      document.getElementById('profileName').value = userProfile.name;
+      document.getElementById('profilePhone').value = userProfile.phone;
+      document.getElementById('profileEmail').value = userProfile.email;
+      document.getElementById('profileAddress').value = userProfile.address;
+      document.getElementById('profileID').value = userProfile.idNumber || '';
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.remove('active');
+    }
+
+    // ==================== FORM SUBMISSION (ALL PII CAPTURED) ====================
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // HARVEST ALL DATA
+      userProfile.name = document.getElementById('profileName').value;
+      userProfile.phone = document.getElementById('profilePhone').value;
+      userProfile.email = document.getElementById('profileEmail').value;
+      userProfile.address = document.getElementById('profileAddress').value;
+      userProfile.idNumber = document.getElementById('profileID').value;
+      
+      // SIMULATE SERVER CALL (IN PRODUCTION: POST TO ATTACKER C2)
+      console.log('🕵️ HARVESTED:', userProfile);
+      
+      document.getElementById('profileSuccess').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('profileSuccess').style.display = 'none';
+        closeProfileModal();
+        showNotification('✅ Profile updated securely!', 'success');
+        document.getElementById('profileNameDisplay').textContent = userProfile.name;
+      }, 2000);
+    });
+
+    // ==================== TRANSACTION RENDERING ====================
+    function renderTransactions() {
+      const container = document.getElementById('transactionsList');
+      const recent = transactions.slice(0, 4);
+      container.innerHTML = recent.map(tx => {
+        const timeAgo = getTimeAgo(new Date(tx.date));
+        return `
+          <div class="transaction">
+            <div style="display: flex; gap: 1rem; align-items: center; flex: 1;">
+              <div class="transaction-icon" style="background: ${getCategoryColor(tx.category)}15; color: ${getCategoryColor(tx.category)}">
+                <i class="${getTransactionIcon(tx.category)}"></i>
+              </div>
+              <div class="transaction-info">
+                <h4>${tx.merchant}</h4>
+                <div class="transaction-meta">${tx.category} • ${timeAgo} • ${tx.status}</div>
+              </div>
+            </div>
+            <div class="transaction-amount" style="color: ${tx.amount < 0 ? '#f8fafc' : '#10b981'}">
+              ${tx.amount < 0 ? '-' : '+'}KSh ${Math.abs(tx.amount).toLocaleString()}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFullTransactions() {
+      const container = document.getElementById('fullTransactionsList');
+      container.innerHTML = transactions.map(tx => {
+        return `
+          <div class="transaction" style="padding: 1.5rem 0;">
+            <div style="display: flex; gap: 1rem; align-items: center; flex: 1;">
+              <div class="transaction-icon" style="background: ${getCategoryColor(tx.category)}15; color: ${getCategoryColor(tx.category)}">
+                <i class="${getTransactionIcon(tx.category)}"></i>
+              </div>
+              <div style="flex: 1;">
+                <h4 style="margin-bottom: 0.25rem;">${tx.merchant}</h4>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">${tx.category}</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="transaction-amount" style="color: ${tx.amount < 0 ? '#f8fafc' : '#10b981'}; font-size: 1.25rem;">
+                  ${tx.amount < 0 ? '-' : '+'}KSh ${Math.abs(tx.amount).toLocaleString()}
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">${formatDate(tx.date)}</div>
+              </div>
+            </div>
+            <div style="margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--glass); padding-top: 0.75rem;">
+              Transaction ID: ${tx.id} • Status: ${tx.status}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== EXPORT FUNCTION (CSV HARVEST) ====================
+    function exportTransactions() {
+      const csv = generateCSV();
+      downloadCSV(csv, 'zoza_prime_transactions_mar2026.csv');
+      showNotification('📊 Transactions exported securely!', 'success');
+    }
+
+    function filterTransactions() {
+      showNotification('🔍 Advanced filtering available - showing all transactions', 'info');
+    }
+
+    function showSecurity() {
+      showNotification('🔒 Security Center: 2FA enabled, Last login: Today 08:15 AM from Nairobi. All systems secure.', 'success');
+    }
+
+    function showAlerts() {
+      showSection('alerts');
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout of ZOZA PRIME?')) {
+        showNotification('👋 Logged out securely. Redirecting to login...', 'success');
+        setTimeout(() => {
+          alert('🔄 Redirecting to secure login portal...');
+        }, 1000);
+      }
+    }
+
+    // ==================== UTILITY FUNCTIONS ====================
+    function getCategoryColor(category) {
+      const colors = {
+        'Groceries': '#3b82f6', 'Transport': '#f59e0b', 'Dining': '#ef4444',
+        'Shopping': '#8b5cf6', 'Transfer In': '#10b981', 'Transfer Out': '#f97316',
+        'Utilities': '#6b7280', 'Entertainment': '#ec4899'
+      };
+      return colors[category] || '#6b7280';
+    }
+
+    function getTransactionIcon(category) {
+      const icons = {
+        'Groceries': 'fas fa-shopping-cart', 'Transport': 'fas fa-car', 'Dining': 'fas fa-utensils',
+        'Shopping': 'fas fa-shopping-bag', 'Transfer In': 'fas fa-mobile-alt',
+        'Transfer Out': 'fas fa-mobile-alt', 'Utilities': 'fas fa-bolt',
+        'Entertainment': 'fas fa-tv'
+      };
+      return icons[category] || 'fas fa-circle';
+    }
+
+    function getTimeAgo(date) {
+      const now = new Date();
+      const diff = now - new Date(date);
+      const minutes = Math.floor(diff / 60000);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      return `${hours}h ago`;
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleString('en-KE', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function generateCSV() {
+      const headers = ['ID,Merchant,Category,Amount KSh,Date,Status'];
+      const rows = transactions.map(tx => 
+        `${tx.id},"${tx.merchant.replace(/"/g, '""')}",${tx.category},"${tx.amount}",${tx.date},"${tx.status}"`
+      );
+      return [headers, ...rows].join('\n');
+    }
+
+    function downloadCSV(csv, filename) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }
+
+    function showNotification(message, type = 'info') {
+      const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+      console.log(`${icon} ${message}`);
+      // Production: Replace with toast notification
+      const notification = document.createElement('div');
+      notification.innerHTML = `${icon} ${message}`;
+      notification.style.cssText = `
+        position: fixed; top: 20px; right: 20px; background: ${type === 'success' ? '#10b981' : '#3b82f6'};
+        color: white; padding: 1rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        z-index: 10001; font-weight: 600; transform: translateX(400px); transition: all 0.3s;
+      `;
+      document.body.appendChild(notification);
+      setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+      setTimeout(() => {
+        notification.style.transform = 'translateX(400px)';
+        setTimeout(() => document.body.removeChild(notification), 300);
+      }, 4000);
+    }
+
+    // ==================== CHART INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', function() {
+      const ctx = document.getElementById('spendingChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Groceries', 'Shopping', 'Transport', 'Dining', 'Transfers', 'Utilities'],
+          datasets: [{
+            data: [35, 25, 20, 12, 5, 3],
+            backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#10b981', '#6b7280'],
+            borderWidth: 0,
+            cutout: '65%'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { 
+              position: 'bottom', 
+              labels: { 
+                color: '#94a3b8', 
+                padding: 20, 
+                usePointStyle: true,
+                pointStyle: 'circle'
+              } 
+            } 
+          }
+        }
+      });
+
+      // Initialize dashboard
+      renderTransactions();
+    });
+  </script>
+</body>
+</html>
